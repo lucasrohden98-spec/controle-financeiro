@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Controle Financeiro</title>
+  <style>
+    :root{--bg:#0f172a;--panel:#111c31;--card:#17233a;--text:#f8fafc;--muted:#94a3b8;--line:#26344d;--green:#34d399;--red:#fb7185;--blue:#60a5fa;--yellow:#fbbf24}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0b1220,var(--bg));color:var(--text);min-height:100vh}
+    header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);background:#0f172add;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+    h1,h2,h3,p{margin-top:0}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--green),#14b8a6);display:grid;place-items:center;font-weight:800;color:#052e29}
+    nav{display:flex;gap:8px}button,.tab{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}nav button{background:transparent;color:var(--muted)}nav button.active{background:var(--card);color:white}
+    main{max-width:1180px;margin:auto;padding:24px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.toolbar-actions{display:flex;gap:8px}.secondary{background:var(--card);color:white;border:1px solid var(--line)}.primary{background:var(--green);color:#052e29}.danger{background:transparent;color:var(--red);border:1px solid #7f1d1d}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.metric{font-size:28px;font-weight:800}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}.section{display:none}.section.active{display:block}.list{margin-top:12px}.row{display:grid;grid-template-columns:minmax(130px,1fr) 130px 110px 40px;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.icon-btn{padding:6px;background:transparent;color:var(--muted)}
+    .category-bar{display:grid;grid-template-columns:120px 1fr 100px;align-items:center;gap:10px;margin:12px 0}.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:999px}.amount{text-align:right;font-weight:700}
+    .chart{min-height:210px;display:flex;align-items:flex-end;gap:8px;padding-top:12px}.month-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}.month-bar span{font-size:11px;color:var(--muted)}.month-bar i{width:100%;max-width:42px;border-radius:8px 8px 2px 2px;background:linear-gradient(var(--blue),#2563eb);display:block;min-height:4px}
+    dialog{width:min(520px,calc(100% - 24px));border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:0}dialog::backdrop{background:#020617bb}dialog form{padding:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted);font-weight:700}input,select{width:100%;border:1px solid var(--line);border-radius:9px;background:#0d1728;color:white;padding:11px;font:inherit}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .empty{text-align:center;color:var(--muted);padding:28px 10px}.allocation{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.asset{padding:12px;border:1px solid var(--line);border-radius:12px}.asset strong{display:block}.asset-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+    @media(max-width:800px){header{align-items:flex-start}.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.row{grid-template-columns:minmax(110px,1fr) 100px 90px 32px}.allocation{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{width:100%;flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-mark">$</div><div><h2 style="margin:0">Controle Financeiro</h2><small class="muted">Organize suas finanças</small></div></div>
+  <nav><button class="active" data-tab="financas">Finanças</button><button data-tab="investimentos">Investimentos</button></nav>
+</header>
+<main>
+  <section id="financas" class="section active">
+    <div class="toolbar"><div><h2 style="margin-bottom:4px">Visão geral</h2><p class="muted" id="monthLabel"></p></div><div class="toolbar-actions"><button class="secondary" id="exportBtn">Exportar JSON</button><button class="secondary" id="importBtn">Importar JSON</button><button class="primary" id="addTransaction">+ Nova transação</button><input type="file" id="fileInput" accept="application/json" hidden></div></div>
+    <div class="cards">
+      <div class="card"><p class="muted">Receitas</p><div class="metric positive" id="income">R$ 0,00</div></div>
+      <div class="card"><p class="muted">Despesas</p><div class="metric negative" id="expense">R$ 0,00</div></div>
+      <div class="card"><p class="muted">Saldo do mês</p><div class="metric" id="balance">R$ 0,00</div></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Movimentações</h3><div class="list" id="transactionList"></div></div>
+      <div class="card"><h3>Gastos por categoria</h3><div id="categoryList"></div></div>
+    </div>
+  </section>
+  <section id="investimentos" class="section">
+    <div class="toolbar"><div><h2 style="margin-bottom:4px">Investimentos</h2><p class="muted">Carteira e alocação atual</p></div><button class="primary" id="addInvestment">+ Novo investimento</button></div>
+    <div class="cards">
+      <div class="card"><p class="muted">Patrimônio investido</p><div class="metric positive" id="invested">R$ 0,00</div></div>
+      <div class="card"><p class="muted">Rendimento informado</p><div class="metric" id="yield">R$ 0,00</div></div>
+      <div class="card"><p class="muted">Patrimônio total</p><div class="metric" id="totalInvested">R$ 0,00</div></div>
+    </div>
+    <div class="grid"><div class="card"><h3>Carteira</h3><div id="investmentList"></div></div><div class="card"><h3>Alocação</h3><div id="allocationList"></div></div></div>
+  </section>
+</main>
+
+<dialog id="transactionDialog"><form id="transactionForm"><h3 id="transactionDialogTitle">Nova transação</h3><div class="form-grid">
+  <div class="field"><label>Descrição</label><input name="description" required></div><div class="field"><label>Valor</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+  <div class="field"><label>Tipo</label><select name="type"><option value="expense">Despesa</option><option value="income">Receita</option></select></div><div class="field"><label>Categoria</label><select name="category"><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Educação</option><option>Salário</option><option>Outros</option></select></div>
+  <div class="field full"><label>Data</label><input name="date" type="date" required></div>
+</div><div class="dialog-actions"><button type="button" class="secondary" data-close="transactionDialog">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
+<dialog id="investmentDialog"><form id="investmentForm"><h3>Novo investimento</h3><div class="form-grid">
+  <div class="field"><label>Ativo</label><input name="name" required></div><div class="field"><label>Tipo</label><select name="type"><option>Renda fixa</option><option>Ações</option><option>Fundos</option><option>Criptomoedas</option><option>Outros</option></select></div>
+  <div class="field"><label>Valor aplicado</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Rendimento atual</label><input name="yield" type="number" step="0.01" value="0" required></div>
+</div><div class="dialog-actions"><button type="button" class="secondary" data-close="investmentDialog">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
+<script>
+const STORAGE='controle-financeiro-v1';
+const $=(s,c=document)=>c.querySelector(s);const $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v||0);
+let db={transactions:[],investments:[]};try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved)db=saved}catch(e){}
+const save=()=>localStorage.setItem(STORAGE,JSON.stringify(db));
+function render(){
+ const now=new Date(),ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+ $('#monthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(now);
+ const month=db.transactions.filter(t=>t.date?.startsWith(ym));
+ const income=month.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),expense=month.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+ $('#income').textContent=money(income);$('#expense').textContent=money(expense);$('#balance').textContent=money(income-expense);$('#balance').className='metric '+(income-expense>=0?'positive':'negative');
+ $('#transactionList').innerHTML=db.transactions.length?db.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((t,i)=>`<div class="row"><div><strong>${escapeHtml(t.description)}</strong><br><small class="muted">${formatDate(t.date)} · ${escapeHtml(t.category)}</small></div><div class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'} ${money(t.amount)}</div><div>${t.type==='income'?'Receita':'Despesa'}</div><button class="icon-btn" title="Excluir" onclick="removeTransaction('${t.id}')">✕</button></div>`).join(''):'<div class="empty">Nenhuma transação cadastrada.</div>';
+ const categories={};month.filter(t=>t.type==='expense').forEach(t=>categories[t.category]=(categories[t.category]||0)+t.amount);const entries=Object.entries(categories).sort((a,b)=>b[1]-a[1]);const max=Math.max(...entries.map(e=>e[1]),1);
+ $('#categoryList').innerHTML=entries.length?entries.map(([name,value])=>`<div class="category-bar"><span>${escapeHtml(name)}</span><div class="bar"><div class="fill" style="width:${value/max*100}%"></div></div><span class="amount">${money(value)}</span></div>`).join(''):'<div class="empty">Sem despesas neste mês.</div>';
+ const applied=db.investments.reduce((s,i)=>s+i.amount,0),yieldValue=db.investments.reduce((s,i)=>s+i.yield,0);
+ $('#invested').textContent=money(applied);$('#yield').textContent=money(yieldValue);$('#totalInvested').textContent=money(applied+yieldValue);
+ $('#investmentList').innerHTML=db.investments.length?db.investments.map(i=>`<div class="asset-row"><div><strong>${escapeHtml(i.name)}</strong><br><small class="muted">${escapeHtml(i.type)}</small></div><div style="text-align:right"><strong>${money(i.amount+i.yield)}</strong><br><small class="${i.yield>=0?'positive':'negative'}">${i.yield>=0?'+' : ''}${money(i.yield)}</small></div><button class="icon-btn" onclick="removeInvestment('${i.id}')">✕</button></div>`).join(''):'<div class="empty">Nenhum investimento cadastrado.</div>';
+ const alloc={};db.investments.forEach(i=>alloc[i.type]=(alloc[i.type]||0)+i.amount+i.yield);const total=Object.values(alloc).reduce((a,b)=>a+b,0);
+ $('#allocationList').innerHTML=total?`<div class="allocation">${Object.entries(alloc).sort((a,b)=>b[1]-a[1]).map(([name,value])=>`<div class="asset"><strong>${escapeHtml(name)}</strong><span class="muted">${(value/total*100).toFixed(1)}%</span><div class="bar"><div class="fill" style="width:${value/total*100}%"></div></div><small>${money(value)}</small></div>`).join('')}</div>`:'<div class="empty">Sem dados de alocação.</div>';
+}
+function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function formatDate(v){if(!v)return'';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
+window.removeTransaction=id=>{if(confirm('Excluir esta transação?')){db.transactions=db.transactions.filter(t=>t.id!==id);save();render()}};
+window.removeInvestment=id=>{if(confirm('Excluir este investimento?')){db.investments=db.investments.filter(i=>i.id!==id);save();render()}};
+$$('nav button').forEach(btn=>btn.onclick=()=>{$$('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');$$('.section').forEach(s=>s.classList.remove('active'));$('#'+btn.dataset.tab).classList.add('active')});
+$('#addTransaction').onclick=()=>{const f=$('#transactionForm');f.reset();f.elements.date.value=new Date().toISOString().slice(0,10);$('#transactionDialog').showModal()};
+$('#addInvestment').onclick=()=>{$('#investmentForm').reset();$('#investmentDialog').showModal()};
+$$('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).close());
+$('#transactionForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.transactions.push({id:crypto.randomUUID(),description:f.get('description').trim(),amount:Number(f.get('amount')),type:f.get('type'),category:f.get('category'),date:f.get('date')});save();e.target.reset();$('#transactionDialog').close();render()};
+$('#investmentForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.investments.push({id:crypto.randomUUID(),name:f.get('name').trim(),type:f.get('type'),amount:Number(f.get('amount')),yield:Number(f.get('yield'))});save();e.target.reset();$('#investmentDialog').close();render()};
+$('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`controle-financeiro-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url)};
+$('#importBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.transactions)||!Array.isArray(data.investments))throw new Error('Formato inválido');db=data;save();render();alert('Backup importado com sucesso!')}catch(err){alert('Não foi possível importar este arquivo.')}};reader.readAsText(file)};
+render();
+</script>
+</body>
+</html>
